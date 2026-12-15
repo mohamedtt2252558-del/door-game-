@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>DOOR FEVER</title>
+<style>
+:root{--bg:#101827;--panel:#1b293c;--panel2:#22334a;--accent:#52e0b5;--accent2:#a5ffe2;--text:#f3f7fb;--muted:#9db0c5;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#20334a,var(--bg) 58%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:920px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brand{font-weight:900;letter-spacing:1px;font-size:22px}.brand span{color:var(--accent)}.money{background:#26384e;border:1px solid #38516b;border-radius:14px;padding:10px 14px;font-weight:800;color:var(--gold);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}.stat,.panel{background:linear-gradient(145deg,var(--panel),#172437);border:1px solid #30445d;border-radius:16px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat b{font-size:18px}
+.scene{height:330px;position:relative;overflow:hidden;border-radius:20px;border:1px solid #38516b;background:linear-gradient(#1c3045 0 67%,#243c50 67%);box-shadow:0 14px 35px #0005;margin-bottom:12px}
+.scene:before{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:#49647a}
+.sign{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-weight:900;letter-spacing:2px;color:#b5cbdc;font-size:12px}
+.door-area{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:150px;height:205px;display:flex;align-items:flex-end;justify-content:center}
+.door-frame{width:112px;height:190px;border:10px solid #9cb1c4;border-bottom:0;border-radius:9px 9px 0 0;position:relative;background:#102033;box-shadow:0 0 0 4px #172638}
+.door{position:absolute;inset:0 0 0 0;background:linear-gradient(100deg,#39b98f,#25866e);transform-origin:left;transition:transform .35s;box-shadow:inset -8px 0 0 #1b735e}
+.door.open{transform:perspective(300px) rotateY(-62deg)}
+.knob{position:absolute;right:12px;top:52%;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.door-label{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:11px;color:#d8fff2;font-weight:800;white-space:nowrap}
+.person{position:absolute;bottom:8px;width:20px;height:35px;z-index:3;transition:transform .2s}
+.person .head{width:12px;height:12px;border-radius:50%;background:#ffd3a3;margin:auto}
+.person .body{height:19px;width:17px;margin:1px auto 0;border-radius:7px 7px 3px 3px;background:var(--shirt,#63a7ff)}
+.person:after{content:"";position:absolute;width:5px;height:9px;background:#e5c29f;left:3px;bottom:-5px;box-shadow:9px 0 #e5c29f}
+.person.walk{animation:walk .65s infinite alternate ease-in-out}
+@keyframes walk{to{translate:0 -3px}}
+.float{position:absolute;color:var(--gold);font-weight:900;pointer-events:none;animation:rise .9s forwards;z-index:8;text-shadow:0 2px 5px #000}
+@keyframes rise{to{transform:translateY(-45px);opacity:0}}
+.path{position:absolute;bottom:0;left:0;right:0;height:75px;background:linear-gradient(90deg,transparent,#ffffff08,transparent)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.upgrades{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+.upgrade{background:linear-gradient(145deg,#24364c,#1b2a3e);border:1px solid #3a526b;border-radius:15px;padding:12px;min-width:0}
+.upgrade h3{font-size:14px;margin:0 0 4px}.upgrade p{font-size:11px;color:var(--muted);margin:0 0 9px;min-height:28px}.level{font-size:11px;color:var(--accent);margin-bottom:8px}
+button{border:0;border-radius:11px;background:var(--accent);color:#10251f;font-weight:900;padding:10px 12px;font-size:13px;cursor:pointer;width:100%;font-family:inherit}
+button:active{transform:scale(.98)}button:disabled{background:#465568;color:#aebdca;cursor:not-allowed}
+.secondary{background:#334960;color:#eaf3fb}.footer{color:var(--muted);font-size:11px;text-align:center;padding:16px 0}
+.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#263e54;border:1px solid #52718d;padding:10px 16px;border-radius:12px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
+@media(max-width:480px){.wrap{padding:11px}.scene{height:300px}.upgrades{gap:7px}.upgrade{padding:10px}.brand{font-size:19px}.stat b{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">🚪 DOOR <span>FEVER</span></div>
+    <div class="money">💰 <span id="money">0</span></div>
+  </header>
+  <section class="stats">
+    <div class="stat"><small>الزوار</small><b id="visitors">0</b></div>
+    <div class="stat"><small>الربح لكل زائر</small><b id="value">1</b></div>
+    <div class="stat"><small>الدخل في الثانية</small><b id="income">0</b></div>
+  </section>
+  <main class="scene" id="scene" aria-label="مشهد اللعبة">
+    <div class="sign">WELCOME • COME IN</div>
+    <div class="path"></div>
+    <div class="door-area">
+      <div class="door-frame"><div class="door" id="door"><div class="knob"></div><div class="door-label">ENTER</div></div></div>
+    </div>
+  </main>
+  <div class="controls">
+    <button id="tapBtn">🚪 افتح الباب (+<span id="tapValue">1</span>)</button>
+    <button class="secondary" id="bonusBtn">🎁 مكافأة مجانية</button>
+  </div>
+  <h2 style="font-size:17px;margin:18px 2px 8px">⚡ التطويرات</h2>
+  <section class="upgrades" id="upgrades">
+    <article class="upgrade"><h3>🚪 سرعة الباب</h3><p>يدخل الزوار بوتيرة أسرع.</p><div class="level" id="lv-speed"></div><button id="buy-speed"></button></article>
+    <article class="upgrade"><h3>👥 جذب الزوار</h3><p>يزيد عدد الأشخاص القادمين.</p><div class="level" id="lv-crowd"></div><button id="buy-crowd"></button></article>
+    <article class="upgrade"><h3>💵 سعر الدخول</h3><p>كل زائر يمنحك مالاً أكثر.</p><div class="level" id="lv-price"></div><button id="buy-price"></button></article>
+    <article class="upgrade"><h3>✨ زوار مميزون</h3><p>فرصة أكبر لظهور زائر بمكافأة.</p><div class="level" id="lv-vip"></div><button id="buy-vip"></button></article>
+    <article class="upgrade"><h3>🧲 مغناطيس المال</h3><p>يرفع دخلك الإضافي تلقائياً.</p><div class="level" id="lv-auto"></div><button id="buy-auto"></button></article>
+    <article class="upgrade"><h3>🏛️ تطوير المدخل</h3><p>يرفع قيمة كل الزوار بنسبة إضافية.</p><div class="level" id="lv-gate"></div><button id="buy-gate"></button></article>
+  </section>
+  <div class="panel" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <div><b>🏆 أفضل رصيد</b><div style="font-size:11px;color:var(--muted)">حاول تحطّم رقمك القياسي</div></div>
+    <strong id="best" style="color:var(--gold)">0</strong>
+  </div>
+  <div class="footer">DOOR FEVER • يتم حفظ تقدمك تلقائياً على هذا الجهاز</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const defaults={money:0,visitors:0,best:0,speed:0,crowd:0,price:0,vip:0,auto:0,gate:0,last:Date.now()};
+let s={...defaults};
+try{const old=JSON.parse(localStorage.getItem('doorFeverSave')||'null');if(old)s={...s,...old};}catch(e){}
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString('en-US');
+const costs={speed:25,crowd:40,price:55,vip:100,auto:160,gate:250};
+const names={speed:'سرعة الباب',crowd:'جذب الزوار',price:'سعر الدخول',vip:'زوار مميزون',auto:'مغناطيس المال',gate:'تطوير المدخل'};
+let lastSpawn=0,lastSave=0,bonusReady=true;
+function incomePerVisitor(){return (1+s.price)* (1+s.gate*.22);}
+function spawnPerson(vip=false){
+ const scene=$('scene'),p=document.createElement('div');p.className='person walk';
+ p.style.setProperty('--shirt',vip?'#ffd166':['#63a7ff','#d58bff','#ff927d','#63d6b5'][Math.floor(Math.random()*4)]);
+ const x=Math.random()<.5?Math.random()*28+7:scene.clientWidth-(Math.random()*28+27);
+ p.style.left=x+'px';p.innerHTML='<div class="head"></div><div class="body"></div>';scene.appendChild(p);
+ const target=scene.clientWidth/2-10;
+ const duration=Math.max(900,2300-s.speed*110-s.crowd*45);
+ p.animate([{transform:`translate(0,0)`},{transform:`translate(${target-x}px,0)`}],{duration,easing:'ease-in'}).onfinish=()=>{
+   p.remove();$('door').classList.add('open');setTimeout(()=>$('door').classList.remove('open'),260);
+   const gain=incomePerVisitor()*(vip?5:1);
+   s.money+=gain;s.visitors++;s.best=Math.max(s.best,s.money);
+   floatText('+'+fmt(gain),scene.clientWidth/2,scene.clientHeight-115);
+   render();
+ };
+}
+function floatText(t,x,y){const e=document.createElement('div');e.className='float';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';$('scene').appendChild(e);setTimeout(()=>e.remove(),950);}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1700);}
+function cost(k){return Math.floor(costs[k]*Math.pow(1.62,s[k]));}
+function buy(k){
+ const c=cost(k);if(s.money<c){toast('تحتاج إلى '+fmt(c-s.money)+' عملة إضافية');return;}
+ s.money-=c;s[k]++;toast('تم تطوير '+names[k]+'!');render();save();
+}
+function render(){
+ $('money').textContent=fmt(s.money);$('visitors').textContent=fmt(s.visitors);
+ $('value').textContent=fmt(incomePerVisitor());$('income').textContent=fmt((1+s.crowd*.7)*(s.auto*.8));
+ $('tapValue').textContent=fmt(incomePerVisitor()*2);$('best').textContent=fmt(s.best);
+ for(const k of Object.keys(costs)){
+  $('lv-'+k).textContent='المستوى '+s[k];
+  const b=$('buy-'+k),c=cost(k);b.textContent='تطوير • '+fmt(c)+' 💰';b.disabled=s.money<c;
+ }
+}
+function save(){s.last=Date.now();try{localStorage.setItem('doorFeverSave',JSON.stringify(s));}catch(e){}}
+function tick(){
+ const now=Date.now();
+ const interval=Math.max(650,2600-s.speed*150-s.crowd*95);
+ if(now-lastSpawn>interval){lastSpawn=now;spawnPerson(Math.random()<Math.min(.35,s.vip*.035));}
+ const passive=(s.auto*.8+s.crowd*.12)*.12;
+ if(passive>0){s.money+=passive;s.best=Math.max(s.best,s.money);}
+ if(now-lastSave>2500){save();lastSave=now;}
+ render();
+}
+for(const k of Object.keys(costs))$('buy-'+k).addEventListener('click',()=>buy(k));
+$('tapBtn').addEventListener('click',()=>{
+ const gain=incomePerVisitor()*2;s.money+=gain;s.best=Math.max(s.best,s.money);
+ $('door').classList.add('open');setTimeout(()=>$('door').classList.remove('open'),250);
+ floatText('+'+fmt(gain),$('scene').clientWidth/2,$('scene').clientHeight-115);render();save();
+});
+$('bonusBtn').addEventListener('click',()=>{
+ if(!bonusReady){toast('المكافأة متاحة بعد قليل!');return;}
+ bonusReady=false;const gain=Math.max(25,Math.floor(20+ s.visitors*.4+s.money*.08));
+ s.money+=gain;s.best=Math.max(s.best,s.money);toast('ربحت '+fmt(gain)+' عملة!');render();save();
+ $('bonusBtn').disabled=true;$('bonusBtn').textContent='⏳ انتظر قليلاً';
+ setTimeout(()=>{bonusReady=true;$('bonusBtn').disabled=false;$('bonusBtn').textContent='🎁 مكافأة مجانية';},30000);
+});
+const elapsed=Math.min(4*60*60*1000,Date.now()-(s.last||Date.now()));
+if(elapsed>5000){const offline=Math.floor(elapsed/1000*(s.auto*.8+s.crowd*.12)*.12);if(offline>0){s.money+=offline;toast('مرحباً بعودتك! ربحت '+fmt(offline)+' أثناء غيابك');}}
+render();setInterval(tick,250);setInterval(save,5000);
+window.addEventListener('beforeunload',save);
+})();
+</script>
+</body>
+</html>
